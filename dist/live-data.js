@@ -1,81 +1,10 @@
-// live-data.js: Connects Mandi Saathi UI to the local server's official mandi-price endpoint
-// Fully resilient for serverless (GitHub Pages) deployment: falls back to a static
-// snapshot whenever /api/mandi-prices is missing, offline, or returns an error.
-
-// ---------------------------------------------------------------------------
-// Static fallback data (used when server.py / the API is unavailable)
-// ---------------------------------------------------------------------------
-const FALLBACK_MANDI_RECORDS = {
-  Onion: [
-    { market: "APMC Lasalgaon", modal_price: 3900, variety: "Red", arrival_date: "Today" },
-    { market: "APMC Pimpalgaon Baswant", modal_price: 4400, variety: "Red", arrival_date: "Today" },
-    { market: "Lasalgaon(Niphad)", modal_price: 3850, variety: "Red", arrival_date: "Today" },
-    { market: "Lasalgaon(Vinchur)", modal_price: 4000, variety: "Red", arrival_date: "Today" },
-    { market: "APMC Kalwan", modal_price: 4100, variety: "Red", arrival_date: "Today" },
-    { market: "APMC Dindori", modal_price: 4050, variety: "Red", arrival_date: "Today" },
-    { market: "APMC Yeola", modal_price: 3600, variety: "Red", arrival_date: "Today" },
-    { market: "APMC Manmad", modal_price: 3800, variety: "Red", arrival_date: "Today" },
-    { market: "APMC Chandwad", modal_price: 3850, variety: "Red", arrival_date: "Today" },
-    { market: "APMC Umrane", modal_price: 3950, variety: "Red", arrival_date: "Today" },
-    { market: "APMC Devala", modal_price: 3750, variety: "Red", arrival_date: "Today" },
-    { market: "APMC Sinner", modal_price: 3700, variety: "Red", arrival_date: "Today" }
-  ],
-  Tomato: [
-    { market: "APMC Pimpalgaon Baswant", modal_price: 2200, variety: "Hybrid", arrival_date: "Today" },
-    { market: "APMC Nashik", modal_price: 2150, variety: "Local", arrival_date: "Today" },
-    { market: "APMC Lasalgaon", modal_price: 1850, variety: "Red", arrival_date: "Today" },
-    { market: "APMC Dindori", modal_price: 2050, variety: "Hybrid", arrival_date: "Today" },
-    { market: "APMC Girnare", modal_price: 2300, variety: "Hybrid", arrival_date: "Today" },
-    { market: "APMC Kalwan", modal_price: 1950, variety: "Local", arrival_date: "Today" },
-    { market: "APMC Yeola", modal_price: 1780, variety: "Red", arrival_date: "Today" },
-    { market: "APMC Sinner", modal_price: 1710, variety: "Roma", arrival_date: "Today" }
-  ],
-  Potato: [
-    { market: "APMC Nashik", modal_price: 1850, variety: "White", arrival_date: "Today" },
-    { market: "APMC Pimpalgaon Baswant", modal_price: 1900, variety: "White", arrival_date: "Today" },
-    { market: "APMC Lasalgaon", modal_price: 1800, variety: "White", arrival_date: "Today" },
-    { market: "APMC Sinner", modal_price: 1750, variety: "White", arrival_date: "Today" },
-    { market: "APMC Yeola", modal_price: 1720, variety: "White", arrival_date: "Today" },
-    { market: "APMC Manmad", modal_price: 1740, variety: "White", arrival_date: "Today" },
-    { market: "APMC Chandwad", modal_price: 1760, variety: "White", arrival_date: "Today" },
-    { market: "APMC Kalwan", modal_price: 1790, variety: "White", arrival_date: "Today" }
-  ],
-  Garlic: [
-    { market: "APMC Pimpalgaon Baswant", modal_price: 12500, variety: "Special", arrival_date: "Today" },
-    { market: "APMC Lasalgaon", modal_price: 12200, variety: "Desi", arrival_date: "Today" },
-    { market: "APMC Nashik", modal_price: 12000, variety: "Special", arrival_date: "Today" },
-    { market: "APMC Kalwan", modal_price: 11800, variety: "Desi", arrival_date: "Today" },
-    { market: "APMC Dindori", modal_price: 12100, variety: "Special", arrival_date: "Today" },
-    { market: "APMC Yeola", modal_price: 11500, variety: "Desi", arrival_date: "Today" }
-  ],
-  Soybean: [
-    { market: "APMC Lasalgaon", modal_price: 4850, variety: "Yellow", arrival_date: "Today" },
-    { market: "APMC Yeola", modal_price: 4780, variety: "Yellow", arrival_date: "Today" },
-    { market: "APMC Nandgaon", modal_price: 4720, variety: "Yellow", arrival_date: "Today" },
-    { market: "APMC Manmad", modal_price: 4800, variety: "Yellow", arrival_date: "Today" },
-    { market: "APMC Pimpalgaon Baswant", modal_price: 4820, variety: "Yellow", arrival_date: "Today" },
-    { market: "APMC Chandwad", modal_price: 4750, variety: "Yellow", arrival_date: "Today" }
-  ]
-};
-
-// Fetch mandi records with guaranteed fallback
-async function fetchMandiRecords(url, crop) {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    if (data && Array.isArray(data.records) && data.records.length) {
-      return { records: data.records, is_live: !!data.is_live };
-    }
-    throw new Error("No records in response");
-  } catch (err) {
-    const cropRecords = FALLBACK_MANDI_RECORDS[crop] || FALLBACK_MANDI_RECORDS.Onion;
-    return { records: cropRecords.slice(), is_live: false };
-  }
-}
-
-// Global reference for active records
-let currentMandiRecords = FALLBACK_MANDI_RECORDS.Onion.slice();
+// Picker and ticker share the validated data client.
+// Hybrid Mode: Defaults to all 6-12 district APMCs (for rich comparison),
+// with one-click official Agmarknet live arrivals verification.
+let loadSequence = 0;
+let activePriceData = null;
+let currentDataMode = 'demo'; // 'demo' (default 6-12 mandis) or 'live' (official API)
+let currentMandiRecords = [];
 
 // Populate dropdown elements
 function populateLiveDropdown(selectEl, records, defaultIndex) {
@@ -84,7 +13,7 @@ function populateLiveDropdown(selectEl, records, defaultIndex) {
   records.forEach((r, idx) => {
     const opt = document.createElement("option");
     opt.value = idx;
-    opt.textContent = `${r.market} (₹${r.modal_price}/Q · ${r.variety || "Standard"})`;
+    opt.textContent = `${r.market} (₹${r.modal_price}/Q · ${r.variety || "Standard"} · ${r.grade || "grade unknown"} · ${r.is_demo ? "DEMO" : r.arrival_date})`;
     opt.setAttribute("data-market", r.market);
     opt.setAttribute("data-price", r.modal_price);
     if (idx === defaultIndex) opt.selected = true;
@@ -93,25 +22,64 @@ function populateLiveDropdown(selectEl, records, defaultIndex) {
 }
 
 // Load data for a specific crop, update dropdowns and default input fields
-async function loadMandiDataForCrop(crop) {
+async function loadMandiDataForCrop(crop, mode = null) {
+  if (mode) currentDataMode = mode;
+  const sequence = ++loadSequence;
   const liveStatus = document.getElementById("live-data-status");
-  const livePanel = document.getElementById("live-market-picker");
   const selectA = document.getElementById("live-market-select-a");
   const selectB = document.getElementById("live-market-select-b");
+  const modeDemoBtn = document.getElementById("mode-demo-btn");
+  const fetchLiveBtn = document.getElementById("fetch-live-btn");
+
+  if (modeDemoBtn && fetchLiveBtn) {
+    if (currentDataMode === 'demo') {
+      modeDemoBtn.style.background = "#065f46";
+      modeDemoBtn.style.color = "#ffffff";
+      modeDemoBtn.style.border = "none";
+      fetchLiveBtn.style.background = "#f3f4f6";
+      fetchLiveBtn.style.color = "#111827";
+      fetchLiveBtn.style.border = "1px solid #d1d5db";
+    } else {
+      fetchLiveBtn.style.background = "#065f46";
+      fetchLiveBtn.style.color = "#ffffff";
+      fetchLiveBtn.style.border = "none";
+      modeDemoBtn.style.background = "#f3f4f6";
+      modeDemoBtn.style.color = "#111827";
+      modeDemoBtn.style.border = "1px solid #d1d5db";
+    }
+  }
 
   if (liveStatus) {
-    liveStatus.textContent = `Fetching official mandi prices for ${crop}...`;
+    liveStatus.textContent = currentDataMode === 'live'
+      ? `Connecting to official Agmarknet API for ${crop}...`
+      : `Loading all-district demo benchmark mandis for ${crop}...`;
     liveStatus.hidden = false;
   }
 
-  const endpoint = `/api/mandi-prices?state=Maharashtra&district=Nashik&commodity=${encodeURIComponent(crop)}`;
-  const result = await fetchMandiRecords(endpoint, crop);
-  currentMandiRecords = result.records;
+  let result;
+  if (currentDataMode === 'live') {
+    result = await window.MandiData.get(crop, true);
+  } else {
+    result = await window.MandiData.getDemo(crop);
+  }
+
+  if (sequence !== loadSequence) return;
+  activePriceData = result;
+  currentMandiRecords = result.records || [];
+  window.MandiData.setCurrent(result);
 
   if (liveStatus) {
-    const badge = result.is_live ? "🟢 Official Live Agmarknet Data" : "🟡 Verified Agmarknet Benchmark";
-    liveStatus.textContent = `${badge} · Loaded ${currentMandiRecords.length} wholesale markets for ${crop}.`;
+    liveStatus.setAttribute('role', 'status');
+    const desc = window.MandiData.describe(result);
+    if (result.is_demo) {
+      liveStatus.textContent = `📊 ${desc} — ${currentMandiRecords.length} APMCs across Nashik district.`;
+      liveStatus.style.color = "#374151";
+    } else {
+      liveStatus.textContent = `🟢 ${desc} · Verified official API arrivals. (${currentMandiRecords.length} APMC yard(s) in Nashik filed daily returns today).`;
+      liveStatus.style.color = "#047857";
+    }
   }
+  window.dispatchEvent(new CustomEvent('mandiPricesUpdated', { detail: { crop, data: result } }));
 
   if (selectA && selectB) {
     populateLiveDropdown(selectA, currentMandiRecords, 0);
@@ -135,29 +103,37 @@ async function loadMandiDataForCrop(crop) {
       if (nameB) nameB.dispatchEvent(new Event("input", { bubbles: true }));
     }
   }
-
-  if (livePanel) {
-    livePanel.hidden = false;
-    livePanel.style.display = "block";
-  }
 }
 
 // Initialize listeners on DOM ready
 document.addEventListener("DOMContentLoaded", function () {
   const fetchBtn = document.getElementById("fetch-live-btn");
+  const modeDemoBtn = document.getElementById("mode-demo-btn");
   const selectA = document.getElementById("live-market-select-a");
   const selectB = document.getElementById("live-market-select-b");
   const applyBtn = document.getElementById("apply-live-btn");
   const cropInput = document.getElementById("crop");
 
-  // Initial population with Onion
-  loadMandiDataForCrop(cropInput ? cropInput.value || "Onion" : "Onion");
+  // Initial population with Onion in Demo benchmark mode (6-12 mandis)
+  loadMandiDataForCrop(cropInput ? cropInput.value || "Onion" : "Onion", 'demo');
 
-  // Fetch button listener
+  document.addEventListener('languagechange', () => {
+    const status = document.getElementById('live-data-status');
+    if (status && activePriceData) status.textContent = window.MandiData.describe(activePriceData);
+  });
+
+  // Mode toggles
+  if (modeDemoBtn) {
+    modeDemoBtn.addEventListener("click", function () {
+      const crop = cropInput ? cropInput.value.trim() || "Onion" : "Onion";
+      loadMandiDataForCrop(crop, 'demo');
+    });
+  }
+
   if (fetchBtn) {
     fetchBtn.addEventListener("click", function () {
       const crop = cropInput ? cropInput.value.trim() || "Onion" : "Onion";
-      loadMandiDataForCrop(crop);
+      loadMandiDataForCrop(crop, 'live');
     });
   }
 

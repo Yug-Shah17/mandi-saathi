@@ -1,0 +1,64 @@
+"""Local SQLite persistence; DATABASE_URL enables shared PostgreSQL storage."""
+import json
+import os
+import sqlite3
+from contextlib import contextmanager
+from pathlib import Path
+
+
+@contextmanager
+def connection():
+    url = os.environ.get('DATABASE_URL', '').strip()
+    if url:
+        if not url.startswith(('postgresql://', 'postgres://')):
+            raise ValueError('DATABASE_URL must be a PostgreSQL URL')
+        import psycopg
+        db = psycopg.connect(url, connect_timeout=5)
+    else:
+        default = '/tmp/mandi-saathi.sqlite3' if os.environ.get('VERCEL') else str(Path(__file__).resolve().parents[1] / 'data/mandi-saathi.sqlite3')
+        path = Path(os.environ.get('MANDI_DB_PATH', default))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        db = sqlite3.connect(path, timeout=5)
+    try:
+        db.execute('''CREATE TABLE IF NOT EXISTS observations (
+            state TEXT NOT NULL, district TEXT NOT NULL, commodity TEXT NOT NULL,
+            market TEXT NOT NULL, variety TEXT NOT NULL, grade TEXT NOT NULL,
+            arrival_date TEXT NOT NULL, fetched_at TEXT NOT NULL,
+            min_price NUMERIC NOT NULL CHECK(min_price >= 0),
+            modal_price NUMERIC NOT NULL CHECK(modal_price > 0),
+            max_price NUMERIC NOT NULL CHECK(max_price >= modal_price),
+            payload TEXT NOT NULL, CHECK(min_price <= modal_price),
+            PRIMARY KEY(state,district,commodity,market,variety,grade,arrival_date))''')
+        yield db, '%s' if url else '?'
+        db.commit()
+    finally:
+        db.close()
+
+
+def save(records, fetched_at):
+    with connection() as (db, mark):
+        sql = f'''INSERT INTO observations VALUES ({','.join([mark] * 12)})
+            ON CONFLICT(state,district,commodity,market,variety,grade,arrival_date)
+            DO UPDATE SET fetched_at=excluded.fetched_at, min_price=excluded.min_price,
+              modal_price=excluded.modal_price, max_price=excluded.max_price, payload=excluded.payload'''
+        for r in records:
+            db.execute(sql, (r['state'], r['district'], r['commodity'], r['market'], r['variety'],
+                            r['grade'], r['arrival_date'], fetched_at, str(r['min_price']),
+                            str(r['modal_price']), str(r['max_price']), json.dumps(r)))
+
+
+def latest(state, district, commodity):
+    with connection() as (db, mark):
+        rows = db.execute(f'''SELECT payload,fetched_at FROM observations
+            WHERE lower(state)=lower({mark}) AND lower(district)=lower({mark})
+              AND lower(commodity)=lower({mark}) ORDER BY arrival_date DESC, fetched_at DESC''',
+                          (state, district, commodity)).fetchall()
+    records, seen, timestamps = [], set(), []
+    for payload, fetched_at in rows:
+        record = json.loads(payload)
+        key = (record['market'].casefold(), record['variety'].casefold(), record['grade'].casefold())
+        if key not in seen:
+            records.append(record)
+            timestamps.append(fetched_at)
+            seen.add(key)
+    return records, min(timestamps) if timestamps else None

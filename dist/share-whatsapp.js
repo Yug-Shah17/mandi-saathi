@@ -31,6 +31,7 @@
   const copyBtn = document.getElementById("copy-summary-btn");
 
   function buildShareText() {
+    const provenance = window.MandiData ? window.MandiData.summary() : '';
     const isMarathi = document.documentElement.lang === "mr" || (document.getElementById("language") && document.getElementById("language").textContent === "English");
     const headline = document.getElementById("verdict-headline") ? document.getElementById("verdict-headline").textContent : "";
     const nameA = document.getElementById("nameA").value;
@@ -54,7 +55,7 @@
     }
 
     if (isMarathi) {
-      return `🌾 *मंडी साथी - बाजार तुलना हिशोब*\n` +
+      return `🌾 *मंडी साथी - बाजार तुलना हिशोब*\n${provenance}\n` +
              `📦 एकूण माल: ${qty} क्विंटल ${crop}\n\n` +
              `📍 *१. ${nameA}*\n` +
              `• भाव: ₹${priceA}/क्विंटल\n` +
@@ -65,7 +66,7 @@
              `📢 *निष्कर्ष:* ${headline}\n\n` +
              `_मंडी साथी - जाण्यापूर्वी हिशोब करा!_`;
     } else {
-      return `🌾 *Mandi Saathi - Market Comparison Summary*\n` +
+      return `🌾 *Mandi Saathi - Market Comparison Summary*\n${provenance}\n` +
              `📦 Lot Size: ${qty} Quintals ${crop}\n\n` +
              `📍 *1. ${nameA}*\n` +
              `• Rate: ₹${priceA}/Q\n` +

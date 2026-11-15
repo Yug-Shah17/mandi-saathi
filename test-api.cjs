@@ -1,48 +1,27 @@
-const http = require('http');
-
-function testEndpoint(path) {
-  return new Promise((resolve, reject) => {
-    http.get(`http://127.0.0.1:8765${path}`, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => {
-        try {
-          resolve(JSON.parse(data));
-        } catch (e) {
-          reject(e);
-        }
-      });
-    }).on('error', reject);
-  });
-}
-
+// Exercise the running application, not a hardcoded sample object.
+const assert = require('node:assert/strict');
+const base = process.env.MANDI_BASE_URL || 'http://127.0.0.1:8765';
 async function run() {
-  console.log("Checking API endpoint structure...");
-  // Test fallback mock data structure
-  const sample = {
-    source: "Local Verified Mandi Snapshot",
-    is_live: false,
-    records: [
-      { market: "Pimpalgaon", modal_price: "2600", variety: "Red" },
-      { market: "Lasalgaon", modal_price: "2420", variety: "Red" }
-    ]
-  };
-
-  if (!sample.records || sample.records.length < 2) {
-    throw new Error("Must provide at least 2 records for comparison");
+  for (const crop of ['Onion','Pomegranate','Soybean','Maize']) {
+    const response = await fetch(base + '/api/mandi-prices?commodity=' + crop, {signal:AbortSignal.timeout(20000)});
+    assert.equal(response.status, 200, 'price endpoint must return a validated contract');
+    const data = await response.json();
+    assert.ok(['live','cached','stale','demo','unavailable'].includes(data.data_status));
+    assert.equal(data.is_live, data.data_status === 'live');
+    assert.equal(data.count, data.records.length);
+    for (const row of data.records) {
+      assert.equal(row.commodity, crop);
+      assert.ok(Number.isFinite(Number(row.modal_price)) && Number(row.modal_price) > 0);
+      if (data.is_demo) {
+        assert.equal(row.arrival_date, null);
+        assert.equal(data.is_live, false);
+      } else {
+        assert.match(row.arrival_date, /^\d{4}-\d{2}-\d{2}$/);
+        assert.ok(Number(row.min_price) <= Number(row.modal_price));
+        assert.ok(Number(row.modal_price) <= Number(row.max_price));
+      }
+    }
   }
-
-  const pA = parseFloat(sample.records[0].modal_price);
-  const pB = parseFloat(sample.records[1].modal_price);
-  if (isNaN(pA) || isNaN(pB) || pA <= 0 || pB <= 0) {
-    throw new Error("Prices must be valid positive numbers");
-  }
-
-  console.log("Mandi Saathi API client validation passed successfully.");
+  console.log('Running HTTP price endpoints passed schema, crop and source-state checks for four crops.');
 }
-
-run().catch(err => {
-  console.error("Test failed:", err);
-  process.exit(1);
-});
-
+run().catch(error => { console.error(error.message); process.exitCode = 1; });

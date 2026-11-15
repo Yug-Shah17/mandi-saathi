@@ -1,0 +1,10 @@
+{
+  "name": "mandi-saathi",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node test-calculations.cjs && node test-fare.cjs && node test-import.cjs && node test-data-client.cjs",
+    "test:api": "node test-api.cjs"
+  },
+  "devDependencies": {"axe-core": "4.14.0"}
+}

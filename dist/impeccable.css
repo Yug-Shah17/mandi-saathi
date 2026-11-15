@@ -7541,12 +7541,14 @@ button.submit:active, .cta:active {
 }
 
 
-/* 2. Hide the redundant "Fetch Official Mandi Prices" card to declutter UI */
-#live-mandi-section,
-.live-data-card,
-#fetch-live-btn,
-#live-data-status {
+/* 2. Official Agmarknet and Live Data Controls */
+#live-mandi-section {
   display: none !important;
+}
+#live-data-status {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 /* ============================================================
@@ -10311,3 +10313,231 @@ h2, h3, .section-heading h2 {
   }
 }
 
+/* Keep install/language controls within a narrow phone viewport. */
+.brand-title { color: #f0fdf4 !important; -webkit-text-fill-color: #f0fdf4 !important; }
+.snapshot .eyebrow { color: #3f6212 !important; }
+.market-grid legend span:first-child { color: #047857 !important; }
+#whatsapp-share-btn, #whatsapp-share-btn span { color: #052e16 !important; }
+.footer-copy, .footer-copy strong { color: #cbd5e1 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track, .live-dot { animation: none !important; }
+}
+@media (max-width: 700px) {
+  header { flex-wrap: wrap !important; height: auto !important; gap: 10px !important; }
+  header .headright { width: 100%; min-width: 0; flex-wrap: wrap !important; gap: 8px !important; }
+  header .language-switch { flex-wrap: wrap; }
+}
+
+/* ============================================================
+   DEMO DAY ENHANCEMENTS: SCENARIOS, PROFIT METER & HELPLINE
+   ============================================================ */
+
+/* 1. 1-Tap Scenario Presets */
+.scenario-presets-bar {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+  border: 1px solid #a7f3d0;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 18px 0;
+  box-shadow: 0 2px 8px rgba(6, 95, 70, 0.05);
+}
+.scenario-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.scenario-icon {
+  font-size: 20px;
+}
+.scenario-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #065f46;
+}
+.scenario-sub {
+  font-size: 12px;
+  color: #047857;
+}
+.scenario-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.scenario-btn {
+  flex: 1;
+  min-width: 170px;
+  background: #ffffff;
+  color: #065f46;
+  border: 1.5px solid #6ee7b7;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  text-align: center;
+}
+.scenario-btn:hover {
+  background: #d1fae5;
+  border-color: #059669;
+}
+.scenario-btn.active {
+  background: #065f46 !important;
+  color: #ffffff !important;
+  border-color: #065f46 !important;
+  box-shadow: 0 2px 6px rgba(6, 95, 70, 0.25);
+}
+
+/* 2. Visual Net Profit Meter */
+#profit-meter {
+  margin: 18px 0 22px;
+}
+.meter-wrapper {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+.meter-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.meter-row {
+  margin-bottom: 12px;
+}
+.meter-row:last-child {
+  margin-bottom: 0;
+}
+.meter-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.meter-name {
+  color: #334155;
+}
+.meter-val.win {
+  color: #059669;
+  font-weight: 700;
+}
+.meter-val.lose {
+  color: #b45309;
+}
+.meter-track {
+  width: 100%;
+  height: 12px;
+  background: #f1f5f9;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.meter-bar {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.meter-bar.bar-win {
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+}
+.meter-bar.bar-lose {
+  background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+}
+
+/* 3. Kisan & APMC Helpline Support Card */
+.helpline-section {
+  margin-top: 32px;
+  margin-bottom: 32px;
+}
+.helpline-card {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 22px 24px;
+}
+.helpline-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 4px 10px;
+  border-radius: 99px;
+  margin-bottom: 8px;
+}
+.helpline-header h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 4px 0 6px;
+}
+.helpline-header p {
+  font-size: 13px;
+  color: #475569;
+  margin-bottom: 16px;
+}
+.helpline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.helpline-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 18px;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+.helpline-item:hover {
+  border-color: #059669;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08);
+  transform: translateY(-1px);
+}
+.helpline-icon {
+  font-size: 26px;
+}
+.helpline-info {
+  flex: 1;
+}
+.helpline-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.helpline-num {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  color: #059669;
+  letter-spacing: 0.02em;
+  margin: 2px 0;
+}
+.helpline-sub {
+  display: block;
+  font-size: 11.5px;
+  color: #64748b;
+}
+.helpline-cta {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #059669;
+  padding: 6px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+}

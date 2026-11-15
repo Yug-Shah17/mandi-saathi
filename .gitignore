@@ -8,6 +8,7 @@
 .env
 .env.*
 *.env
+!.env.example
 
 # Aider AI assistant cache
 .aider*
@@ -18,6 +19,17 @@ Thumbs.db
 
 # Node
 node_modules/
+.backup_working/
+.venv/
+.runtime-venv/
+.runtime/
+.deps*/
+__pycache__/
+*.py[cod]
+data/
+test-results/
+*.sqlite3
+*.sqlite3-*
 
 docs/
 

@@ -14,19 +14,19 @@ In Maharashtra wholesale trade, headline prices fluctuate dramatically between n
 - **Pimpalgaon Baswant APMC:** ₹4,400 / quintal
 - **Yeola APMC:** ₹3,600 / quintal
 
-Farmers often travel further chasing the higher headline quote, only to discover that long-distance tempo freight, statutory APMC cess (₹16/q), unloading charges, and spoilage completely erase the margin. Existing agricultural apps show static price tables, but **none tell the farmer what actually stays in their pocket.**
+Farmers often travel further chasing the higher headline quote, only to discover that long-distance tempo freight, statutory APMC cess (₹16/q), unloading charges, and spoilage completely erase the margin. Existing agricultural apps show static price tables, so a useful comparison needs to include transport and other entered costs.
 
 ---
 
 ## ⚡ Key Innovations & Features
 
-### 1. Dynamic In-Card APMC Selectors & Live Rate Feed
+### 1. Dynamic In-Card APMC Selectors & Dated Rate Feed
 - Integrated directly within the **Market A** and **Market B** comparison cards.
-- Selecting a crop pill (**🧅 Onion, 🍅 Tomato, 🥔 Potato, 🧄 Garlic, 🫘 Soybean**) automatically populates nearby Maharashtra wholesale markets and current modal prices.
+- Selecting a crop pill (**🧅 Onion, 🍎 Pomegranate, 🫘 Soybean, 🌽 Maize**) automatically populates nearby Maharashtra wholesale markets and dated official observations when available, or explicitly labelled illustrative demo prices.
 - Changing either market dropdown instantly updates the freight calculation and price inputs.
 
-### 2. Multi-Crop Live Ticker Carousel
-- Horizontal infinite-scroll ticker displaying live benchmark modal prices across Nashik and regional APMCs.
+### 2. Multi-Crop Mandi Price Ticker
+- Horizontal ticker displaying the same dated observations or labelled demo prices as the picker across Nashik and regional APMCs.
 - Context-aware: dynamically updates symbols, mandi names, and price deltas based on the selected crop.
 - Tap-to-inject: tapping any mandi card in the ticker loads it directly into the comparison form.
 
@@ -43,16 +43,16 @@ Farmers often travel further chasing the higher headline quote, only to discover
 - Generates a structured WhatsApp summary card ready to send to family members or local transport drivers.
 - Includes crop, quantity, rates, deductions, net in-hand proceeds, and verdict link.
 
-### 6. 100% Offline Progressive Web App (PWA)
+### 6. Offline Progressive Web App (PWA)
 - Installable directly to the home screen on Android, iOS, or Desktop as a native standalone app.
-- Service Worker caching (`v5.4`) ensures zero-network availability in remote farm locations with spotty 2G/3G connectivity.
-- **Zero build tools, zero heavy frameworks:** Built purely with vanilla semantic HTML, modern CSS, and vanilla JS for instantaneous sub-100ms load times on low-end budget smartphones.
+- After a successful first visit, the service worker caches the app shell. IndexedDB retains validated observations with their reporting dates for offline use.
+- The frontend uses semantic HTML, CSS and vanilla JavaScript without a frontend build step. The shared Python backend uses FastAPI and Pydantic. Performance must be measured on target devices.
 
 ---
 
 ## 🚀 Live Demo Flow for Judges (2-Minute Walkthrough)
 
-1. **Select a Crop:** Tap the **🍅 Tomato** or **🥔 Potato** pill at the top. Notice the live ticker carousel updates and both Market A and B dropdowns automatically populate with relevant APMC rates.
+1. **Select a Crop:** Tap the **🍎 Pomegranate** or **🫘 Soybean** pill at the top. Notice the live ticker carousel updates and both Market A and B dropdowns automatically populate with relevant APMC rates.
 2. **Review the Comparison:** See **Market A (Lasalgaon APMC @ ₹3,900)** vs **Market B (Pimpalgaon Baswant @ ₹4,400)**.
 3. **Calculate:** Tap **"Calculate my comparison →"**.
 4. **Inspect the Waterfall:** View the financial ledger breaking down Gross Realization, Freight deduction, APMC Cess, and the highlighted **Winner Card** with the Net Realized Settlement.
@@ -67,7 +67,7 @@ To run the local development server with the live Agmarknet proxy endpoint:
 
 ```powershell
 cd mandi-saathi
-python server.py
+powershell -File .\run-mandi.ps1
 ```
 Visit `http://127.0.0.1:8765/` in your browser.
 
@@ -84,10 +84,14 @@ node test-fare.cjs
 node test-import.cjs
 ```
 
-All 3 test suites pass with 100% consistency.
+See OPERATIONS.md for the backend, browser, offline and accessibility checks. Results depend on the current code and environment; run the checks before release.
 
 ---
 
 ## 📄 License & Credits
 - Built for the Hackathon 2026.
 - Data sourced from Agmarknet / data.gov.in public wholesale market records.
+
+## Data integrity and setup
+
+See [OPERATIONS.md](OPERATIONS.md) for setup, price states, required deployment secrets, scheduler configuration and checks. Demo records are illustrative and are never dated as current observations. Keys belong in the server environment.
