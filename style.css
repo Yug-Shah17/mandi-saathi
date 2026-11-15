@@ -70,3 +70,9 @@ select{width:100%;padding:13px 14px;border:1px solid #bdcbbb;border-radius:5px;f
 .ticker-hidden {
   display: none !important;
 }
+/* Ticker controls retain the existing visual style and support keyboard use. */
+button.ticker-item { font: inherit; color: inherit; border: 0; background: transparent; text-align: left; cursor: pointer; }
+button.ticker-item:focus-visible { outline: 2px solid #fbbf24; outline-offset: -3px; }
+#ticker-badge-text { white-space: normal; max-width: 16rem; font-size: .72rem; }
+#price-provenance { padding: 12px; border: 1px solid currentColor; border-radius: 8px; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none !important; } }

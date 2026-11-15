@@ -78,7 +78,7 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
           <div>
             <label style="font-size:12px; margin-bottom:4px; display:block; font-weight:600;">${txt.vehicleLabel}</label>
-            <select class="pool-vehicle" style="padding: 8px; font-size:13px; border-radius:6px;">
+            <select class="pool-vehicle" aria-label="${txt.vehicleLabel}" style="padding: 8px; font-size:13px; border-radius:6px;">
               <option value="1500">${txt.pickup}</option>
               <option value="2500" selected>${txt.tractor}</option>
               <option value="4500">${txt.truck}</option>
@@ -86,7 +86,7 @@
           </div>
           <div>
             <label style="font-size:12px; margin-bottom:4px; display:block; font-weight:600;">${txt.farmersLabel}</label>
-            <select class="pool-farmers" style="padding: 8px; font-size:13px; border-radius:6px;">
+            <select class="pool-farmers" aria-label="${txt.farmersLabel}" style="padding: 8px; font-size:13px; border-radius:6px;">
               <option value="2">2 Farmers (शेतकरी / किसान)</option>
               <option value="3" selected>3 Farmers (शेतकरी / किसान)</option>
               <option value="4">4 Farmers (शेतकरी / किसान)</option>
@@ -95,7 +95,7 @@
         </div>
         <div style="margin-bottom: 12px;">
           <label style="font-size:12px; margin-bottom:4px; display:block; font-weight:600;">${txt.fareLabel}</label>
-          <input type="number" class="pool-fare" value="2400" min="0" step="50" style="padding: 8px 12px; font-size:14px; width:100%; border-radius:6px;">
+          <input type="number" class="pool-fare" aria-label="${txt.fareLabel}" value="2400" min="0" step="50" style="padding: 8px 12px; font-size:14px; width:100%; border-radius:6px;">
         </div>
         <button type="button" class="pool-apply-btn submit" style="width: 100%; padding: 10px 14px; font-size: 13.5px; border-radius: 6px; margin: 0;">
           ${txt.apply}

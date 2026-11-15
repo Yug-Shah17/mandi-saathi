@@ -76,6 +76,7 @@ function shareMessage(){
   if(!last)return '';
   const[a,b]=last,q=Number($('quantity').value),delta=Math.abs(a.net-b.net),tie=delta<0.005,winner=a.net>b.net?a:b;
   const lines=[];
+  if(typeof window !== 'undefined' && window.MandiData) lines.push(window.MandiData.summary(), '');
   if(lang==='hi'){
     lines.push('मंडी साथी — मेरी तुलना','');
     lines.push(`${a.name}: मंडी भाव ${money(a.price)} प्रति क्विंटल चालू दर × ${q} क्विंटल`);
@@ -146,6 +147,42 @@ function show(){
 
   $('result-reason').textContent=explain(a,b);
   $('fare-help').textContent=fareNote(a,b);
+
+  // --- Visual Net Profit Meter ----------------------------------------------
+  let meterBox = $('profit-meter');
+  if (!meterBox) {
+    meterBox = document.createElement('div');
+    meterBox.id = 'profit-meter';
+    $('results').parentNode.insertBefore(meterBox, $('results'));
+  }
+  const maxNet = Math.max(a.net, b.net, 1);
+  const pctA = Math.max(10, Math.min(100, Math.round((a.net / maxNet) * 100)));
+  const pctB = Math.max(10, Math.min(100, Math.round((b.net / maxNet) * 100)));
+  const isWinA = a.net >= b.net;
+  meterBox.innerHTML = `
+    <div class="meter-wrapper">
+      <div class="meter-title">📊 ${t('Visual Realization Comparison', 'थेट नफा तुलना मीटर', 'सीधा मुनाफ़ा तुलना मीटर')}</div>
+      <div class="meter-row">
+        <div class="meter-meta">
+          <span class="meter-name">${a.name}</span>
+          <span class="meter-val ${isWinA ? 'win' : 'lose'}">${money(a.net)} ${isWinA ? '✓' : ''}</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-bar ${isWinA ? 'bar-win' : 'bar-lose'}" style="width: ${pctA}%;"></div>
+        </div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-meta">
+          <span class="meter-name">${b.name}</span>
+          <span class="meter-val ${!isWinA ? 'win' : 'lose'}">${money(b.net)} ${!isWinA ? '✓' : ''}</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-bar ${!isWinA ? 'bar-win' : 'bar-lose'}" style="width: ${pctB}%;"></div>
+        </div>
+      </div>
+    </div>
+  `;
+
   $('results').replaceChildren(...last.map(x=>{
     const isWinner = (!tie && x === winner);
     const card=document.createElement('article');
@@ -253,7 +290,7 @@ $('comparison').addEventListener('submit',e=>{
   $('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 });
 
-$('reset').addEventListener('click',()=>{
+$('reset')?.addEventListener('click',()=>{
   ids.forEach((id,i)=>$(id).value=defaults[i]);
   last=null;
   $('result').hidden=true;
@@ -279,3 +316,53 @@ document.querySelectorAll('.apmc-calc-btn').forEach(btn=>{
 
 if($('speak'))$('speak').addEventListener('click',speak);
 if($('share'))$('share').addEventListener('click',openShare);
+
+// --- 1-Tap Demo Scenarios for Judges ---------------------------------------
+function setupScenarios() {
+  function applyScenario(presetKey) {
+    const q = $('quantity');
+    const nameA = $('nameA'), priceA = $('priceA'), transportA = $('transportA'), otherA = $('otherA');
+    const nameB = $('nameB'), priceB = $('priceB'), transportB = $('transportB'), otherB = $('otherB');
+    const crop = $('crop');
+
+    if (crop) crop.value = 'Onion';
+    if (nameA) nameA.value = 'Lasalgaon APMC';
+    if (priceA) priceA.value = '3900';
+    if (otherA) otherA.value = '0';
+    if (nameB) nameB.value = 'Pimpalgaon Baswant';
+    if (priceB) priceB.value = '4400';
+    if (otherB) otherB.value = '0';
+
+    if (presetKey === 'trap') {
+      if (q) q.value = '5';
+      if (transportA) transportA.value = '400';
+      if (transportB) transportB.value = '1200';
+    } else if (presetKey === 'scale') {
+      if (q) q.value = '25';
+      if (transportA) transportA.value = '400';
+      if (transportB) transportB.value = '1200';
+    } else if (presetKey === 'pool') {
+      if (q) q.value = '5';
+      if (transportA) transportA.value = '160';
+      if (transportB) transportB.value = '480';
+    }
+
+    document.querySelectorAll('.scenario-btn').forEach(btn => btn.classList.remove('active'));
+    const btn = $(presetKey === 'trap' ? 'btn-preset-trap' : presetKey === 'scale' ? 'btn-preset-scale' : 'btn-preset-pool');
+    if (btn) btn.classList.add('active');
+
+    last = calculate();
+    show();
+    $('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  }
+
+  $('btn-preset-trap')?.addEventListener('click', () => applyScenario('trap'));
+  $('btn-preset-scale')?.addEventListener('click', () => applyScenario('scale'));
+  $('btn-preset-pool')?.addEventListener('click', () => applyScenario('pool'));
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setupScenarios);
+} else {
+  setupScenarios();
+}

@@ -27,10 +27,10 @@
         <span style="font-size:11px; font-weight:700; color:#5a7065;" data-en="OPTIONAL: FARE ESTIMATOR" data-mr="पर्यायी: भाडे अंदाज">OPTIONAL: FARE ESTIMATOR</span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <select id="vehicle-${marketKey}" style="flex:1.2; min-width:140px; padding:6px 8px; font-size:12px;">
+        <select id="vehicle-${marketKey}" aria-label="Vehicle for Market ${marketKey}" style="flex:1.2; min-width:140px; padding:6px 8px; font-size:12px;">
           ${VEHICLES.map(v => `<option value="${v.id}">${v.nameEn}</option>`).join('')}
         </select>
-        <input id="dist-${marketKey}" type="number" min="0" max="500" placeholder="Distance (km)" style="flex:0.8; min-width:90px; padding:6px 8px; font-size:12px;">
+        <input id="dist-${marketKey}" aria-label="Distance to Market ${marketKey} in km" type="number" min="0" max="500" placeholder="Distance (km)" style="flex:0.8; min-width:90px; padding:6px 8px; font-size:12px;">
         <button id="apply-dist-${marketKey}" type="button" class="quiet" style="padding:4px 10px; font-size:12px;" data-en="Calculate Fare" data-mr="भाडे काढा">Calc</button>
       </div>
     `;
