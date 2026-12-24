@@ -3,7 +3,7 @@
 > **"The highest price isn't always the best deal."**  
 > A lightweight, offline-ready Agri-Fintech Progressive Web App (PWA) designed for Maharashtra farmers to compare wholesale APMC prices, calculate true take-home realization after transport and mandi fees, and make informed market decisions.
 
-🌐 **Live Web Application:** [https://yug-shah17.github.io/mandi-saathi/](https://yug-shah17.github.io/mandi-saathi/)  
+🌐 **Live Web Application:** [https://mandi-saathi-eight.vercel.app](https://mandi-saathi-eight.vercel.app)
 🏆 **Hackathon Submission:** Problem Statement 3 (Market Decision Intelligence for Farmers)
 
 ---

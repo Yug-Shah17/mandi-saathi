@@ -4,7 +4,7 @@ import time
 import secrets
 from collections import defaultdict, deque
 from pathlib import Path
-from threading import Lock
+from threading import Lock, Thread
 from typing import Annotated
 from uuid import uuid4
 
@@ -13,7 +13,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .prices import get_prices
+from .prices import get_prices, lookup_states, lookup_commodities
 from .models import PriceResponse, ClientError
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s %(message)s')
@@ -41,6 +41,17 @@ if os.environ.get('SENTRY_DSN'):
                     before_send=scrub_event, traces_sample_rate=0)
 
 app = FastAPI(title='Mandi Saathi API', version='1.0.0')
+
+
+@app.on_event('startup')
+def _warm_commodities_cache():
+    if os.environ.get('DATA_GOV_IN_KEY'):
+        def _warm():
+            try:
+                lookup_commodities()
+            except Exception:
+                log.warning('commodities warmup skipped')
+        Thread(target=_warm, daemon=True).start()
 _requests = defaultdict(deque)
 _rate_lock = Lock()
 TextFilter = Annotated[str, Query(min_length=1, max_length=100, pattern=r"^[\w .()&/-]+$")]
@@ -86,6 +97,18 @@ def mandi_prices(state: TextFilter = 'Maharashtra', district: TextFilter = 'Nash
     if not all(value.strip() for value in (state, district, commodity)):
         raise HTTPException(422, 'Crop and region cannot be blank')
     return get_prices(state.strip(), district.strip(), commodity.strip())
+
+
+@app.get('/api/states')
+def available_states(commodity: TextFilter = 'Onion'):
+    if not commodity.strip():
+        raise HTTPException(422, 'Crop cannot be blank')
+    return {'commodity': commodity.strip(), **lookup_states(commodity.strip())}
+
+
+@app.get('/api/commodities')
+def available_commodities():
+    return lookup_commodities()
 
 
 @app.post('/api/client-error', status_code=202, include_in_schema=False)
