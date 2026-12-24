@@ -1,5 +1,7 @@
 # Mandi Saathi — Handoff Summary
 
+> **Update, 24 December:** The earlier status and vanilla frontend details below are historical. The `gdg/mandi-integration` branch was committed and pushed before this update. The React source is now prepared locally in `frontend/`, with further uncommitted changes: the backend sample-data path was corrected, manual-price provenance and contrast were fixed, same-name markets were disambiguated, and CI was updated for the React test suite. The latest local checks passed 111 React tests, 34 backend tests and 3 React browser tests; one PostgreSQL test was skipped without a dedicated test database. Live government API and Vercel deployment were not checked. The old PWA, ticker and market explorer were not verified as migrated; the old test files remain as references. Do not push or deploy without Yug's confirmation.
+
 **Active worktree:** `work/mandi-worktrees/integration` (branch `gdg/mandi-integration`)  
 **Local live server:** `http://127.0.0.1:8790` (started via `work/round2/start-live.command` with `DATA_GOV_IN_KEY`)  
 **Uncommitted only:** Nothing has been committed, pushed, or deployed.

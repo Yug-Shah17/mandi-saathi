@@ -1,0 +1,350 @@
+{
+  "Onion": [
+    {
+      "market": "APMC Lasalgaon",
+      "modal_price": 3900,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Pimpalgaon Baswant",
+      "modal_price": 4400,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "Lasalgaon(Niphad)",
+      "modal_price": 3850,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "Lasalgaon(Vinchur)",
+      "modal_price": 4000,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Kalwan",
+      "modal_price": 4100,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Dindori",
+      "modal_price": 4050,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Yeola",
+      "modal_price": 3600,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Manmad",
+      "modal_price": 3800,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Chandwad",
+      "modal_price": 3850,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Umrane",
+      "modal_price": 3950,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Devala",
+      "modal_price": 3750,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Sinner",
+      "modal_price": 3700,
+      "variety": "Red",
+      "arrival_date": null,
+      "commodity": "Onion",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    }
+  ],
+  "Pomegranate": [
+    {
+      "market": "Perfect Krishi Market Yard Pvt Ltd, Dist Nashik",
+      "modal_price": 9200,
+      "variety": "Other",
+      "arrival_date": null,
+      "commodity": "Pomegranate",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "Premium Krushi Utpanna Bazar, Nashik",
+      "modal_price": 6145,
+      "variety": "Other",
+      "arrival_date": null,
+      "commodity": "Pomegranate",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Lasalgaon",
+      "modal_price": 7500,
+      "variety": "Bhagwa",
+      "arrival_date": null,
+      "commodity": "Pomegranate",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Pimpalgaon Baswant",
+      "modal_price": 7800,
+      "variety": "Bhagwa",
+      "arrival_date": null,
+      "commodity": "Pomegranate",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Kalwan",
+      "modal_price": 7200,
+      "variety": "Bhagwa",
+      "arrival_date": null,
+      "commodity": "Pomegranate",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Malegaon",
+      "modal_price": 7400,
+      "variety": "Bhagwa",
+      "arrival_date": null,
+      "commodity": "Pomegranate",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Yeola",
+      "modal_price": 7100,
+      "variety": "Arakta",
+      "arrival_date": null,
+      "commodity": "Pomegranate",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Chandwad",
+      "modal_price": 7300,
+      "variety": "Bhagwa",
+      "arrival_date": null,
+      "commodity": "Pomegranate",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    }
+  ],
+  "Soybean": [
+    {
+      "market": "APMC Lasalgaon",
+      "modal_price": 4850,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Soybean",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Yeola",
+      "modal_price": 4780,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Soybean",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Nandgaon",
+      "modal_price": 4720,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Soybean",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Manmad",
+      "modal_price": 4800,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Soybean",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Pimpalgaon Baswant",
+      "modal_price": 4820,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Soybean",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Chandwad",
+      "modal_price": 4750,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Soybean",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    }
+  ],
+  "Maize": [
+    {
+      "market": "APMC Lasalgaon",
+      "modal_price": 3100,
+      "variety": "Other",
+      "arrival_date": null,
+      "commodity": "Maize",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "Lasalgaon(Vinchur)",
+      "modal_price": 3150,
+      "variety": "Other",
+      "arrival_date": null,
+      "commodity": "Maize",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Yeola",
+      "modal_price": 2950,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Maize",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Malegaon",
+      "modal_price": 3000,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Maize",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Nandgaon",
+      "modal_price": 2900,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Maize",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Chandwad",
+      "modal_price": 3050,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Maize",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Dindori",
+      "modal_price": 3080,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Maize",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    },
+    {
+      "market": "APMC Manmad",
+      "modal_price": 3020,
+      "variety": "Yellow",
+      "arrival_date": null,
+      "commodity": "Maize",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "is_demo": true
+    }
+  ]
+}

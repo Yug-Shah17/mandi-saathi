@@ -1,6 +1,7 @@
 import importlib
 import json
 import os
+import re
 import tempfile
 import unittest
 from datetime import timedelta
@@ -119,8 +120,14 @@ class BackendTests(unittest.TestCase):
             response = self.client.get('/api/status')
             self.assertEqual(response.status_code, 429)
             self.assertEqual(response.headers['retry-after'], '60')
-        self.assertEqual(self.client.get('/').status_code, 200)
-        self.assertEqual(self.client.get('/data-client.js').status_code, 200)
+        page = self.client.get('/')
+        self.assertEqual(page.status_code, 200)
+        assets = re.findall(r'(?:src|href)="(/assets/[^\"]+\.(?:js|css))"', page.text)
+        self.assertTrue(any(asset.endswith('.js') for asset in assets))
+        self.assertTrue(any(asset.endswith('.css') for asset in assets))
+        for asset in assets:
+            self.assertEqual(self.client.get(asset).status_code, 200, asset)
+        self.assertEqual(self.client.get('/sample-prices.json').status_code, 200)
 
     def test_deployment_adapters_use_same_application(self):
         import runpy

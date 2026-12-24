@@ -14,7 +14,7 @@ from .models import Observation, market_today
 
 log = logging.getLogger('mandi.prices')
 RESOURCE = '9ef84268-d588-465a-a308-a864a43d0070'
-DEMO = json.loads((Path(__file__).resolve().parents[1] / 'dist/demo-prices.json').read_text(encoding='utf-8'))
+DEMO = json.loads((Path(__file__).resolve().parents[1] / 'dist/sample-prices.json').read_text(encoding='utf-8'))
 # Bound repeated requests within one worker; PostgreSQL shares observations across workers.
 _refresh_lock = threading.Lock()
 _states_cache = {}
