@@ -90,8 +90,11 @@ class BrowserTests(unittest.TestCase):
 
     def test_crops_picker_calculation_languages_sharing_and_speech_fallback(self):
         self.open_demo()
-        for crop, records in DEMO.items():
-            self.page.locator(f'.crop-pill[data-crop="{crop}"]').click()
+        for crop, raw_records in DEMO.items():
+            records = sorted(raw_records, key=lambda r: r['modal_price'])
+            self.page.locator('#combo-crop').click()
+            self.page.locator('#combo-crop').fill(crop)
+            self.page.locator(f'#combo-list-crop .combo-option[data-crop="{crop}"]').dispatch_event('mousedown')
             expect(self.page.locator('#crop')).to_have_value(crop)
             expect(self.page.locator('#live-market-select-a option')).to_have_count(len(records))
             expect(self.page.locator('#priceA')).to_have_value(str(records[0]['modal_price']))
@@ -134,22 +137,96 @@ class BrowserTests(unittest.TestCase):
                 route.abort()
         self.context.route('**/api/mandi-prices?**', prices)
         self.page.goto(self.url)
+        self.page.locator('#combo-crop').click()
+        self.page.locator('#combo-list-crop .combo-option[data-crop="Onion"]').dispatch_event('mousedown')
         expect(self.page.locator('#live-data-status')).to_contain_text('Official observations')
         self.page.wait_for_function('navigator.serviceWorker.controller')
         self.page.evaluate('navigator.serviceWorker.ready')
         enabled[0] = False
         self.context.set_offline(True)
         self.page.reload()
+        self.page.locator('#combo-crop').click()
+        self.page.locator('#combo-list-crop .combo-option[data-crop="Onion"]').dispatch_event('mousedown')
         expect(self.page.locator('#live-data-status')).to_contain_text('Saved official observations')
         expect(self.page.locator('#priceA')).to_have_value('2400')
         self.calculate()
         expect(self.page.locator('#price-provenance')).to_contain_text(market_today().isoformat())
 
+    def test_out_of_order_state_lookups_do_not_replace_newer_selection(self):
+        self.page.add_init_script("""(() => {
+          const original = window.fetch;
+          window.fetch = function(input, options) {
+            const url = String(input);
+            if (url.includes('/api/commodities')) {
+              return Promise.resolve(new Response(JSON.stringify({commodities:['Onion','Soybean'],data_status:'complete'}),{status:200,headers:{'Content-Type':'application/json'}}));
+            }
+            if (url.includes('/api/states?')) {
+              const soy = url.includes('Soybean');
+              if (!soy) window.__onionRequests = (window.__onionRequests || 0) + 1;
+              return new Promise(resolve => setTimeout(() => resolve(new Response(JSON.stringify({states:soy?['Gujarat']:['Maharashtra'],data_status:'complete'}),{status:200,headers:{'Content-Type':'application/json'}})), soy ? 30 : 1200));
+            }
+            return original.apply(this, arguments);
+          };
+        })();""")
+        self.page.goto(self.url)
+        self.page.wait_for_function('window.__onionRequests > 0')
+        self.page.locator('#combo-crop').click()
+        self.page.locator('#combo-crop').fill('Soybean')
+        self.page.locator('#combo-list-crop .combo-option[data-crop="Soybean"]').dispatch_event('mousedown')
+        expect(self.page.locator('#state-select')).to_have_value('Gujarat')
+        self.page.wait_for_timeout(1500)
+        expect(self.page.locator('#state-select')).to_have_value('Gujarat')
+        self.page.goto(self.url + '/markets.html')
+        self.page.wait_for_function('window.__onionRequests > 0')
+        self.page.locator('#exp-crop').select_option('Soybean')
+        expect(self.page.locator('#exp-state')).to_have_value('Gujarat')
+        self.page.wait_for_timeout(1500)
+        expect(self.page.locator('#exp-state')).to_have_value('Gujarat')
+
+    def test_partial_lookups_preserve_selection_and_show_warnings(self):
+        self.context.route('**/api/commodities', lambda route: route.fulfill(json={
+            'commodities': ['Onion'], 'data_status': 'partial', 'reason': 'page_limit'}))
+        self.context.route('**/api/states?**', lambda route: route.fulfill(json={
+            'states': ['Gujarat'], 'data_status': 'partial', 'reason': 'page_limit'}))
+        self.page.goto(self.url)
+        expect(self.page.locator('#lookup-status-notice')).to_contain_text('Crop list is partial')
+        expect(self.page.locator('#lookup-status-notice')).to_contain_text('State list is partial')
+        expect(self.page.locator('#state-select')).to_have_value('Maharashtra')
+        self.page.locator('.language[data-lang="hi"]').click()
+        expect(self.page.locator('#lookup-status-notice')).to_contain_text('सूची अधूरी')
+        self.page.goto(self.url + '/markets.html')
+        expect(self.page.locator('#exp-lookup-notice')).to_contain_text('Crop list is partial')
+        expect(self.page.locator('#exp-lookup-notice')).to_contain_text('State list is partial')
+        expect(self.page.locator('#exp-state')).to_have_value('Maharashtra')
+
+    def test_market_explorer_renders_external_text_safely(self):
+        from backend.models import market_today
+        markup = '<img src=x onerror=alert(1)>'
+        day = market_today().isoformat()
+        record = {'state': 'Maharashtra', 'district': 'Nashik', 'commodity': 'Onion',
+                  'market': markup, 'variety': 'Red', 'grade': 'FAQ', 'arrival_date': day,
+                  'min_price': 1000, 'modal_price': 1200, 'max_price': 1500}
+        body = {'source': 'Agmarknet via data.gov.in', 'data_status': 'live', 'is_live': True,
+                'is_demo': False, 'is_stale': False, 'state': 'Maharashtra', 'district': 'All',
+                'commodity': 'Onion', 'unit': '₹ / Quintal (100 kg)', 'fetched_at': day + 'T00:00:00Z',
+                'observation_dates': [day], 'count': 1, 'records': [record]}
+        self.context.route('**/api/commodities', lambda route: route.fulfill(json={'commodities': ['Onion', markup]}))
+        self.context.route('**/api/states?**', lambda route: route.fulfill(json={'states': ['Maharashtra']}))
+        self.context.route('**/api/mandi-prices?**', lambda route: route.fulfill(json=body))
+        self.page.goto(self.url + '/markets.html')
+        expect(self.page.locator('#exp-rows')).to_contain_text(markup)
+        self.assertEqual(self.page.locator('#exp-rows img').count(), 0)
+        self.assertIn(markup, self.page.locator('#exp-crop option').all_text_contents())
+        self.assertEqual(self.page.locator('#exp-crop img').count(), 0)
+        self.assertIn('market=', self.page.locator('#exp-rows a').get_attribute('href'))
+
     def test_mobile_keyboard_accessibility_and_csv(self):
         self.context.set_default_timeout(10000)
         self.page.set_viewport_size({'width': 390, 'height': 844})
         self.open_demo()
-        self.page.locator('.crop-pill[data-crop="Onion"]').click()
+        self.page.locator('#combo-crop').click()
+        self.page.locator('#combo-crop').fill('Onion')
+        self.page.locator('#combo-list-crop .combo-option[data-crop="Onion"]').dispatch_event('mousedown')
         self.page.locator('.ticker-item').first.focus()
         self.page.keyboard.press('Enter')
         self.page.locator('#csv-file').set_input_files(str(ROOT / 'test-fixture.csv'))

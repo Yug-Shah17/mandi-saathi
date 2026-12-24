@@ -1,6 +1,7 @@
 import importlib
 import json
 import os
+import re
 import tempfile
 import unittest
 from datetime import timedelta
@@ -119,8 +120,14 @@ class BackendTests(unittest.TestCase):
             response = self.client.get('/api/status')
             self.assertEqual(response.status_code, 429)
             self.assertEqual(response.headers['retry-after'], '60')
-        self.assertEqual(self.client.get('/').status_code, 200)
-        self.assertEqual(self.client.get('/data-client.js').status_code, 200)
+        page = self.client.get('/')
+        self.assertEqual(page.status_code, 200)
+        assets = re.findall(r'(?:src|href)="(/assets/[^\"]+\.(?:js|css))"', page.text)
+        self.assertTrue(any(asset.endswith('.js') for asset in assets))
+        self.assertTrue(any(asset.endswith('.css') for asset in assets))
+        for asset in assets:
+            self.assertEqual(self.client.get(asset).status_code, 200, asset)
+        self.assertEqual(self.client.get('/sample-prices.json').status_code, 200)
 
     def test_deployment_adapters_use_same_application(self):
         import runpy
@@ -140,6 +147,75 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(result.status_code, 202)
         result = self.client.post('/api/client-error', json={'kind': 'script_error', 'script': 'app.js', 'message': 'private input'})
         self.assertEqual(result.status_code, 422)
+
+    def _mock_httpx_get(self, json_body):
+        response = httpx.Response(200, json=json_body,
+                                  request=httpx.Request('GET', 'https://example.invalid'))
+        client_patch = patch('backend.prices.httpx.Client')
+        mock_client = client_patch.start()
+        self.addCleanup(client_patch.stop)
+        mock_client.return_value.__enter__.return_value.get.return_value = response
+
+    def test_fetch_records_accepts_valid_payloads_and_totals(self):
+        row = observation()
+        for body, expected in (
+            ({'records': [row]}, [row]),
+            ({'records': [row], 'total': 1}, [row]),
+            ({'records': [row], 'total': '1'}, [row]),
+            ({'records': [row], 'total': '0' * 5000 + '1'}, [row]),
+            ({'records': []}, []),
+            ({'records': [], 'total': 0}, []),
+            ({'records': [], 'total': '0'}, []),
+        ):
+            with self.subTest(body=body):
+                self._mock_httpx_get(body)
+                self.assertEqual(prices.fetch_records('Maharashtra', 'Nashik', 'Onion'), expected)
+
+    def test_fetch_records_rejects_malformed_bodies_and_invalid_totals(self):
+        row = observation()
+        invalid_bodies = [
+            [],
+            'not-a-dict',
+            {},
+            {'records': 'not-a-list'},
+            {'records': [row], 'total': None},
+            {'records': [row], 'total': True},
+            {'records': [], 'total': False},
+            {'records': [row], 'total': 1.0},
+            {'records': [row], 'total': -1},
+            {'records': [], 'total': -1},
+            {'records': [row], 'total': ''},
+            {'records': [row], 'total': 'abc'},
+            {'records': [row], 'total': ' 1'},
+            {'records': [row], 'total': '1.0'},
+            {'records': [row], 'total': '\u0967'},
+            {'records': [row, row], 'total': 1},
+        ]
+        for body in invalid_bodies:
+            with self.subTest(body=body):
+                self._mock_httpx_get(body)
+                with self.assertRaisesRegex(ValueError, '^invalid_upstream_payload$'):
+                    prices.fetch_records('Maharashtra', 'Nashik', 'Onion')
+
+    def test_fetch_records_rejects_overcount_as_incomplete(self):
+        row = observation()
+        for body in (
+            {'records': [row], 'total': 2},
+            {'records': [row], 'total': '2'},
+            {'records': [row], 'total': '9' * 5000},
+            {'records': [], 'total': 1},
+        ):
+            with self.subTest(body=body):
+                self._mock_httpx_get(body)
+                with self.assertRaisesRegex(ValueError, '^incomplete_upstream_result$'):
+                    prices.fetch_records('Maharashtra', 'Nashik', 'Onion')
+
+    def test_incomplete_upstream_result_never_saved_or_shown_live(self):
+        self._mock_httpx_get({'records': [observation()], 'total': 2})
+        result = prices.get_prices('Maharashtra', 'Nashik', 'Onion', force=True)
+        self.assertFalse(result['is_live'])
+        self.assertEqual(result['reason'], 'upstream_unavailable')
+        self.assertEqual(storage.latest('Maharashtra', 'Nashik', 'Onion'), ([], None))
 
 
 if __name__ == '__main__':

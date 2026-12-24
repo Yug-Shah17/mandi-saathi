@@ -29,6 +29,10 @@ def connection():
             max_price NUMERIC NOT NULL CHECK(max_price >= modal_price),
             payload TEXT NOT NULL, CHECK(min_price <= modal_price),
             PRIMARY KEY(state,district,commodity,market,variety,grade,arrival_date))''')
+        db.execute('''CREATE TABLE IF NOT EXISTS state_snapshots (
+            state_key TEXT NOT NULL, commodity_key TEXT NOT NULL,
+            fetched_at TEXT NOT NULL, payload TEXT NOT NULL,
+            PRIMARY KEY(state_key, commodity_key))''')
         yield db, '%s' if url else '?'
         db.commit()
     finally:
@@ -48,17 +52,53 @@ def save(records, fetched_at):
 
 
 def latest(state, district, commodity):
+    all_districts = not district or district.strip().casefold() in ('all', 'all districts')
     with connection() as (db, mark):
-        rows = db.execute(f'''SELECT payload,fetched_at FROM observations
-            WHERE lower(state)=lower({mark}) AND lower(district)=lower({mark})
-              AND lower(commodity)=lower({mark}) ORDER BY arrival_date DESC, fetched_at DESC''',
-                          (state, district, commodity)).fetchall()
+        if all_districts:
+            rows = db.execute(f'''SELECT payload,fetched_at FROM observations
+                WHERE lower(state)=lower({mark})
+                  AND lower(commodity)=lower({mark}) ORDER BY arrival_date DESC, fetched_at DESC''',
+                              (state, commodity)).fetchall()
+        else:
+            rows = db.execute(f'''SELECT payload,fetched_at FROM observations
+                WHERE lower(state)=lower({mark}) AND lower(district)=lower({mark})
+                  AND lower(commodity)=lower({mark}) ORDER BY arrival_date DESC, fetched_at DESC''',
+                              (state, district, commodity)).fetchall()
     records, seen, timestamps = [], set(), []
     for payload, fetched_at in rows:
         record = json.loads(payload)
-        key = (record['market'].casefold(), record['variety'].casefold(), record['grade'].casefold())
+        key = (record.get('district', '').casefold(), record['market'].casefold(), record['variety'].casefold(), record['grade'].casefold())
         if key not in seen:
             records.append(record)
             timestamps.append(fetched_at)
             seen.add(key)
     return records, min(timestamps) if timestamps else None
+
+
+def _snapshot_key(state, commodity):
+    return (state or '').strip().casefold(), (commodity or '').strip().casefold()
+
+
+def save_state_snapshot(state, commodity, records, fetched_at):
+    state_key, commodity_key = _snapshot_key(state, commodity)
+    payload = json.dumps(list(records))
+    with connection() as (db, mark):
+        sql = f'''INSERT INTO state_snapshots (state_key, commodity_key, fetched_at, payload)
+            VALUES ({','.join([mark] * 4)})
+            ON CONFLICT(state_key, commodity_key)
+            DO UPDATE SET fetched_at=excluded.fetched_at, payload=excluded.payload'''
+        db.execute(sql, (state_key, commodity_key, fetched_at, payload))
+
+
+def latest_state_snapshot(state, commodity):
+    state_key, commodity_key = _snapshot_key(state, commodity)
+    with connection() as (db, mark):
+        row = db.execute(
+            f'''SELECT payload, fetched_at FROM state_snapshots
+                WHERE state_key={mark} AND commodity_key={mark}''',
+            (state_key, commodity_key),
+        ).fetchone()
+    if not row:
+        return [], None
+    payload, fetched_at = row
+    return json.loads(payload), fetched_at
