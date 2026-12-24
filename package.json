@@ -3,9 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "npm --prefix frontend test",
-    "test:legacy": "node test-calculations.cjs && node test-fare.cjs && node test-import.cjs && node test-data-client.cjs && node test-live-data.cjs && node test-scenarios.cjs",
-    "test:api": "node test-api.cjs"
+    "test": "npm --prefix frontend test"
   },
   "devDependencies": {"axe-core": "4.14.0"}
 }
